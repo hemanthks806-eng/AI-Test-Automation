@@ -1,3 +1,5 @@
+import platform
+
 from src.system_info import SystemValidator
 
 def test_check_processor():
@@ -44,8 +46,92 @@ def test_overall_status_fails_when_os_name_missing():
     validator = SystemValidator()
     validator.os_name = ""
 
-    result = validator.check_os()
+    validator.check_os()
+
+    assert validator.overall_status == "FAIL"
+
+def test_check_machine():
+    validator = SystemValidator()
+    validator.machine = "AMD64"
+
+    result = validator.check_machine()
+
+    assert result == "PASS"
+
+def test_check_machine_failure():
+    validator = SystemValidator()
+    validator.machine = ""
+
+    result = validator.check_machine()
 
     assert result == "FAIL"
 
+def test_check_os_version():
+    validator = SystemValidator()
+    validator.os_version = "10.0.26300"
+
+    result = validator.check_os_version()
+
+    assert result == "PASS"
+
+def test_check_os_version_failure():
+    validator = SystemValidator()
+    validator.os_version = ""
+
+    result = validator.check_os_version()
+
+    assert result == "FAIL"
+
+def test_check_python_version():
+    validator = SystemValidator()
+    validator.python_version = "3.14.0"
+
+    result = validator.check_python_version()
+
+    assert result == "PASS"
+
+def test_check_python_version_failure():
+    validator = SystemValidator()
+    validator.python_version = ""
+
+    result = validator.check_python_version()
+
+    assert result == "FAIL"
+
+def test_run_all_checks_returns_all_results():
+    validator = SystemValidator()
+    validator.processor = "Test CPU"
+    validator.os_name = "Windows"
+    validator.machine = "AMD64"
+    validator.os_version = "10.0.26300"
+    validator.python_version = "3.14.0"
+
+    results = validator.run_all_checks()
+
+    assert len(results) == 5
+    assert results["Processor"] == "PASS"
+    assert results["Python Version"] == "PASS"
+    assert validator.overall_status == "PASS"
+
+def test_overall_status_resets_on_new_run():
+    validator = SystemValidator()
+    validator.processor = ""
+    validator.run_all_checks()
     assert validator.overall_status == "FAIL"
+
+    validator.processor = "Test CPU"
+    validator.os_name = "Windows"
+    validator.machine = "AMD64"
+    validator.os_version = "10.0.26300"
+    validator.python_version = "3.14.0"
+    validator.run_all_checks()
+
+    assert validator.overall_status == "PASS"
+
+def test_processor_empty_from_platform(monkeypatch):
+    # on some Linux machines platform.processor() returns an empty string
+    monkeypatch.setattr(platform, "processor", lambda: "")
+
+    validator = SystemValidator()
+
+    assert validator.check_processor() == "FAIL"
