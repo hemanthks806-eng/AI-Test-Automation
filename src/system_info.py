@@ -62,6 +62,8 @@ class SystemValidator:
         return "PASS"
 
     def run_all_checks(self):
+        # reset status so running the checks again gives a fresh result
+        self.overall_status = "PASS"
         processor_result = self.check_processor()
         os_result = self.check_os()
         machine_result = self.check_machine()
@@ -98,6 +100,8 @@ class SystemValidator:
         print(f"Failed: {failed_count}")
         print("Overall System Validation:", self.overall_status)
 
-validator = SystemValidator()
-validator.display_information()
-validator.display_validation_results()
+
+if __name__ == "__main__":
+    validator = SystemValidator()
+    validator.display_information()
+    validator.display_validation_results()
