@@ -1,3 +1,5 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+# UI tests use the Chrome that is already installed
+addopts = "--browser-channel chrome"
