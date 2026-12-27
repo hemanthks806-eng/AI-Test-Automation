@@ -7,8 +7,28 @@ import pytest
 import uvicorn
 
 from src.api import app
+from src.explain import explain_failures
 from src.logger import logger
 
+
+def pytest_addoption(parser):
+    parser.addoption("--explain", action="store_true", help="explain the first 3 failed tests using the AI on this PC")
+
+def pytest_unconfigure(config):
+    # runs after pytest has printed the normal results
+    if not config.getoption("--explain"):
+        return
+    reporter = config.pluginmanager.get_plugin("terminalreporter")
+    failed = reporter.stats.get("failed", []) + reporter.stats.get("error", [])
+    if not failed:
+        return
+
+    def show(text):
+        reporter.write_line(text)
+        reporter.flush()
+
+    reporter.write_sep("=", "AI explanations (the AI can be wrong, check them)")
+    explain_failures(failed, config.rootpath, show)
 
 @pytest.fixture(scope="module")
 def folder(tmp_path_factory):
