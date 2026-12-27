@@ -1,5 +1,8 @@
 import platform
 
+from src.html_report import create_html_report
+from src.logger import logger, setup_logging
+
 
 class SystemValidator:
 
@@ -20,6 +23,16 @@ class SystemValidator:
         print("Machine:", self.machine)
         print("Processor:", self.processor)
         print("Python Version:", self.python_version)
+
+    def get_details(self):
+        # same names as in run_all_checks, so each result can be shown with its value
+        return {
+            "Processor": self.processor,
+            "OS": self.os_name,
+            "Machine": self.machine,
+            "OS Version": self.os_version,
+            "Python Version": self.python_version
+        }
 
     def check_processor(self):
         if not self.processor:
@@ -64,6 +77,7 @@ class SystemValidator:
     def run_all_checks(self):
         # reset status so running the checks again gives a fresh result
         self.overall_status = "PASS"
+        logger.info("Validation started")
         processor_result = self.check_processor()
         os_result = self.check_os()
         machine_result = self.check_machine()
@@ -76,6 +90,13 @@ class SystemValidator:
                     "OS Version": os_version_result,
                     "Python Version": python_version_result
                 }
+        details = self.get_details()
+        for name, status in results.items():
+            if status == "PASS":
+                logger.info("%s: PASS (%s)", name, details[name])
+            else:
+                logger.error("%s: FAIL (value not found)", name)
+        logger.info("Overall result: %s", self.overall_status)
         return results
 
     def display_validation_results(self):
@@ -99,9 +120,15 @@ class SystemValidator:
         print(f"Passed: {passed_count}")
         print(f"Failed: {failed_count}")
         print("Overall System Validation:", self.overall_status)
+        return results
 
 
 if __name__ == "__main__":
+    log_file = setup_logging()
     validator = SystemValidator()
     validator.display_information()
-    validator.display_validation_results()
+    results = validator.display_validation_results()
+    report_file = create_html_report(validator, results)
+    logger.info("HTML report saved: %s", report_file)
+    print("HTML report:", report_file)
+    print("Log file:", log_file)

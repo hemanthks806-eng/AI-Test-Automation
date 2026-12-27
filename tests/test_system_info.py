@@ -66,6 +66,14 @@ def test_check_machine_failure():
 
     assert result == "FAIL"
 
+def test_overall_status_fails_when_machine_missing():
+    validator = SystemValidator()
+    validator.machine = ""
+
+    validator.check_machine()
+
+    assert validator.overall_status == "FAIL"
+
 def test_check_os_version():
     validator = SystemValidator()
     validator.os_version = "10.0.26300"
@@ -82,6 +90,14 @@ def test_check_os_version_failure():
 
     assert result == "FAIL"
 
+def test_overall_status_fails_when_os_version_missing():
+    validator = SystemValidator()
+    validator.os_version = ""
+
+    validator.check_os_version()
+
+    assert validator.overall_status == "FAIL"
+
 def test_check_python_version():
     validator = SystemValidator()
     validator.python_version = "3.14.0"
@@ -97,6 +113,14 @@ def test_check_python_version_failure():
     result = validator.check_python_version()
 
     assert result == "FAIL"
+
+def test_overall_status_fails_when_python_version_missing():
+    validator = SystemValidator()
+    validator.python_version = ""
+
+    validator.check_python_version()
+
+    assert validator.overall_status == "FAIL"
 
 def test_run_all_checks_returns_all_results():
     validator = SystemValidator()
@@ -135,3 +159,17 @@ def test_processor_empty_from_platform(monkeypatch):
     validator = SystemValidator()
 
     assert validator.check_processor() == "FAIL"
+
+def test_details_have_same_names_as_results():
+    validator = SystemValidator()
+
+    assert validator.get_details().keys() == validator.run_all_checks().keys()
+
+def test_display_validation_results_returns_results():
+    validator = SystemValidator()
+    validator.processor = ""
+
+    results = validator.display_validation_results()
+
+    assert len(results) == 5
+    assert results["Processor"] == "FAIL"
