@@ -58,7 +58,8 @@ def create_html_report(validator, results, report_dir=REPORT_DIR):
         rows="\n".join(rows),
     )
 
-    # the time in the name keeps the reports from earlier runs
-    report_file = report_dir / f"system_validation_{now:%Y-%m-%d_%H-%M-%S}.html"
+    # the time in the name keeps the reports from earlier runs,
+    # with microseconds so two runs in the same second do not overwrite each other
+    report_file = report_dir / f"system_validation_{now:%Y-%m-%d_%H-%M-%S-%f}.html"
     report_file.write_text(page, encoding="utf-8")
     return report_file
