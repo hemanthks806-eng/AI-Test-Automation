@@ -17,6 +17,16 @@ Each run of the validator saves:
 
 The `reports/` and `logs/` folders are ignored by git. The code is in `src/html_report.py` and `src/logger.py`, with tests in `tests/test_html_report.py` and `tests/test_logger.py`.
 
+## Phase 3 - API Automation
+
+`src/api.py` makes the validator available as a small web API, so another program can run the checks:
+
+- `GET /api/system` returns the system details
+- `POST /api/validate` runs the checks, saves the report and log, and returns the result
+- `GET /api/reports/{name}` opens a saved HTML report
+
+The tests in `tests/test_api.py` start the API and call it over HTTP using `requests`. They check the PASS and FAIL results, the saved report and log, many requests at the same time, and that other files cannot be opened.
+
 ## How to run
 
 ```
@@ -31,6 +41,12 @@ Run the validator:
 python -m src.system_info
 ```
 
+Run the API, then open http://127.0.0.1:8000/docs to try it:
+
+```
+python -m uvicorn src.api:app
+```
+
 Run the tests:
 
 ```
@@ -39,5 +55,5 @@ pytest -v
 
 ## Next
 
-- Phase 3: UI and API automation
+- Phase 3: UI automation
 - Phase 4: AI for test automation
