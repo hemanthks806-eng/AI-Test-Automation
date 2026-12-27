@@ -27,6 +27,12 @@ The `reports/` and `logs/` folders are ignored by git. The code is in `src/html_
 
 The tests in `tests/test_api.py` start the API and call it over HTTP using `requests`. They check the PASS and FAIL results, the saved report and log, many requests at the same time, and that other files cannot be opened.
 
+## Phase 3 - UI Automation
+
+`src/page.html` is a small web page for the validator. The API serves it at `/`. It shows the system details, runs the checks with a button, and links to the saved HTML report.
+
+The tests in `tests/test_ui.py` use Playwright to open the page in Chrome and use it like a person would. They check the PASS and FAIL results, a second run, the report link, the button while a run is in progress, what the page shows when the API fails, and that it fits a phone screen.
+
 ## How to run
 
 ```
@@ -41,19 +47,24 @@ Run the validator:
 python -m src.system_info
 ```
 
-Run the API, then open http://127.0.0.1:8000/docs to try it:
+Start the API, then open http://127.0.0.1:8000 for the page or http://127.0.0.1:8000/docs for the API:
 
 ```
 python -m uvicorn src.api:app
 ```
 
-Run the tests:
+Run the tests (the UI tests need Chrome):
 
 ```
 pytest -v
 ```
 
+Without Chrome, use Edge:
+
+```
+pytest -v --browser-channel msedge
+```
+
 ## Next
 
-- Phase 3: UI automation
 - Phase 4: AI for test automation

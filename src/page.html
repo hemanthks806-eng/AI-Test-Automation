@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Validator</title>
+<link rel="icon" href="data:,">
+<style>
+body { font-family: "Segoe UI", Arial, sans-serif; line-height: 1.5; color: #1f2933; max-width: 800px; margin: 32px auto; padding: 0 16px; }
+button { font: inherit; font-weight: bold; color: #ffffff; background: #17663a; border: 0; border-radius: 6px; padding: 12px 20px; cursor: pointer; }
+button:hover { background: #0f4c2a; }
+button:disabled { background: #5f6b76; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 3px solid #1b66c9; outline-offset: 2px; }
+#message { font-size: 20px; min-height: 30px; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid #d5dbe1; }
+td:nth-child(2) { overflow-wrap: anywhere; }
+th { background: #f1f4f7; }
+.PASS { color: #17663a; font-weight: bold; }
+.FAIL { color: #b3261e; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>System Validator</h1>
+<p>Checks that this computer reports its processor, OS, machine type, OS version and Python version.</p>
+<button id="run" type="button" disabled>Run validation</button>
+<p id="message" role="status"></p>
+<table>
+<thead><tr><th>Check</th><th>Value found</th><th>Result</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="summary"></p>
+<a id="report" target="_blank" hidden>Open HTML report</a>
+
+<script>
+const runButton = document.getElementById("run");
+const message = document.getElementById("message");
+const rows = document.getElementById("rows");
+const summary = document.getElementById("summary");
+const reportLink = document.getElementById("report");
+let details = {};
+
+async function callApi(path, options) {
+  const response = await fetch(path, options);
+  if (!response.ok) throw new Error("API returned " + response.status);
+  return response.json();
+}
+
+function showMessage(text, status) {
+  message.textContent = text;
+  message.className = status || "";
+}
+
+function showRows(results) {
+  rows.replaceChildren();
+  for (const name in details) {
+    const row = rows.insertRow();
+    row.insertCell().textContent = name;
+    row.insertCell().textContent = details[name] || "Not found";
+    const resultCell = row.insertCell();
+    resultCell.textContent = results ? results[name] : "Not run";
+    resultCell.className = results ? results[name] : "";
+  }
+}
+
+async function loadDetails() {
+  try {
+    details = await callApi("/api/system");
+    showRows();
+  } catch (error) {
+    showMessage("Could not read the system details. Check that the API is running.", "FAIL");
+  }
+  // the button starts disabled, so a slow page load cannot replace the results of a run
+  runButton.disabled = false;
+}
+
+async function runValidation() {
+  // clear the last run first, so an old PASS is never left on the page
+  runButton.disabled = true;
+  showMessage("Running...");
+  showRows();
+  summary.textContent = "";
+  reportLink.hidden = true;
+  try {
+    const data = await callApi("/api/validate", { method: "POST" });
+    const statuses = Object.values(data.results);
+    const passed = statuses.filter(status => status === "PASS").length;
+    details = data.details;
+    showRows(data.results);
+    showMessage("Overall result: " + data.overall, data.overall);
+    summary.textContent = `Total checks: ${statuses.length} | Passed: ${passed} | Failed: ${statuses.length - passed}`;
+    reportLink.href = data.report;
+    reportLink.hidden = false;
+  } catch (error) {
+    showMessage("Validation could not run. Check that the API is running.", "FAIL");
+  }
+  runButton.disabled = false;
+}
+
+runButton.addEventListener("click", runValidation);
+loadDetails();
+</script>
+</body>
+</html>

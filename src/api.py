@@ -1,5 +1,6 @@
 import re
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -7,6 +8,8 @@ from fastapi.responses import FileResponse
 from src.html_report import REPORT_DIR, create_html_report
 from src.logger import LOG_DIR, logger, setup_logging
 from src.system_info import SystemValidator
+
+PAGE_FILE = Path(__file__).resolve().parent / "page.html"
 
 
 @asynccontextmanager
@@ -18,6 +21,11 @@ async def lifespan(app):
 app = FastAPI(title="System Validation API", lifespan=lifespan)
 app.state.report_dir = REPORT_DIR
 app.state.log_dir = LOG_DIR
+
+
+@app.get("/", include_in_schema=False)
+def get_page():
+    return FileResponse(PAGE_FILE)
 
 
 @app.get("/api/system")
